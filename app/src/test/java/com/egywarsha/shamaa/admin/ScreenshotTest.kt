@@ -1,5 +1,7 @@
 package com.egywarsha.shamaa.admin
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.ide.common.rendering.api.SessionParams
@@ -39,6 +41,42 @@ class ScreenshotTest {
         paparazzi.snapshot {
             ShamaaTheme(night = true) {
                 AppBackground { LoginScreen(false, "الإيميل أو كلمة السر غلط.") { _, _ -> } }
+            }
+        }
+    }
+
+    @Test
+    fun buttons_day() {
+        paparazzi.snapshot {
+            ShamaaTheme(night = false) {
+                AppBackground {
+                    androidx.compose.foundation.layout.Column(
+                        androidx.compose.ui.Modifier.padding(16.dp),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+                    ) {
+                        com.egywarsha.shamaa.admin.ui.components.PrimaryButton("مفعّل", {}, fillWidth = true)
+                        com.egywarsha.shamaa.admin.ui.components.PrimaryButton("مش مفعّل", {}, enabled = false, fillWidth = true)
+                        com.egywarsha.shamaa.admin.ui.components.GhostButton("زر ثانوي", {}, fillWidth = true)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun buttons_night() {
+        paparazzi.snapshot {
+            ShamaaTheme(night = true) {
+                AppBackground {
+                    androidx.compose.foundation.layout.Column(
+                        androidx.compose.ui.Modifier.padding(16.dp),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+                    ) {
+                        com.egywarsha.shamaa.admin.ui.components.PrimaryButton("مفعّل", {}, fillWidth = true)
+                        com.egywarsha.shamaa.admin.ui.components.PrimaryButton("مش مفعّل", {}, enabled = false, fillWidth = true)
+                        com.egywarsha.shamaa.admin.ui.components.GhostButton("زر ثانوي", {}, fillWidth = true)
+                    }
+                }
             }
         }
     }

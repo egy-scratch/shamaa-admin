@@ -86,13 +86,18 @@ fun LoginScreen(
             Spacer(Modifier.height(56.dp))
             Box(
                 Modifier
-                    .size(104.dp)
+                    .size(116.dp)
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(
-                            listOf(c.gold.copy(alpha = 0.22f), Color.Transparent),
+                            listOf(
+                                c.gold.copy(alpha = if (c.night) 0.22f else 0.30f),
+                                c.gold.copy(alpha = if (c.night) 0.06f else 0.14f),
+                                Color.Transparent,
+                            ),
                         ),
-                    ),
+                    )
+                    .border(1.dp, c.gold.copy(alpha = 0.35f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
@@ -218,7 +223,7 @@ fun LoginScreen(
                     } else {
                         PrimaryButton("دخول", {
                             onSignIn(email, password)
-                        }, enabled = enabled)
+                        }, enabled = enabled, fillWidth = true)
                     }
                 }
             }

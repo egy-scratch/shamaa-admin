@@ -152,15 +152,22 @@ fun ErrorBox(message: String, onRetry: (() -> Unit)? = null) {
 }
 
 @Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
+fun PrimaryButton(
+    text: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+    fillWidth: Boolean = false,
+) {
     val c = LocalShamaaColors.current
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = if (enabled) c.gold else c.raised,
-        modifier = Modifier.height(46.dp),
+        color = if (enabled) c.gold else c.gold.copy(alpha = 0.32f),
+        modifier = modifier.height(46.dp),
     ) {
         Box(
             Modifier
+                .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
                 .clickable(enabled = enabled) { onClick() }
                 .padding(horizontal = 22.dp),
             contentAlignment = Alignment.Center,
@@ -168,26 +175,39 @@ fun PrimaryButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
             Text(
                 text,
                 style = MaterialTheme.typography.labelLarge,
-                color = if (enabled) c.onGold else c.text3,
+                color = if (enabled) c.onGold else c.onGold.copy(alpha = 0.75f),
             )
         }
     }
 }
 
 @Composable
-fun GhostButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
+fun GhostButton(
+    text: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    modifier: Modifier = Modifier,
+    fillWidth: Boolean = false,
+) {
     val c = LocalShamaaColors.current
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = Color.Transparent,
-        border = androidx.compose.foundation.BorderStroke(1.dp, c.lineStrong),
-        modifier = Modifier.height(46.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (enabled) c.gold.copy(alpha = 0.5f) else c.line),
+        modifier = modifier.height(46.dp),
     ) {
         Box(
-            Modifier.clickable(enabled = enabled) { onClick() }.padding(horizontal = 18.dp),
+            Modifier
+                .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
+                .clickable(enabled = enabled) { onClick() }
+                .padding(horizontal = 18.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) c.text else c.text3)
+            Text(
+                text,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (enabled) c.text else c.text3,
+            )
         }
     }
 }
