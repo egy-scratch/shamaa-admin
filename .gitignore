@@ -1,0 +1,16 @@
+# build output
+build/
+.gradle/
+.kotlin/
+local.properties
+*.iml
+.idea/
+
+# signing material — never commit
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# assets kept for reference only
+assets/
