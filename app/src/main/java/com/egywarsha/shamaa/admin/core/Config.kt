@@ -15,8 +15,8 @@ object Config {
     /** نسبة عمولة شمعة على الحجوزات المؤكدة */
     const val COMMISSION_PCT = 0.05
 
-    const val APP_VERSION = "1.0.0"
-    const val VERSION_CODE = 1
+    const val APP_VERSION = "1.0.1"
+    const val VERSION_CODE = 2
     const val BRAND = "شمعة"
     const val ADMIN_TITLE = "شمعة — الإدارة"
 }

@@ -292,7 +292,7 @@ open class Repo(val http: Http, private val sessionStore: SessionStore?) {
         val messages = runCatching {
             json.decodeFromString<List<RequestMessage>>(
                 http.getJson(
-                    "/rest/v1/request_messages?select=id,request_id,sender_role,sender_id,body,created_at&request_id=eq.$id&order=created_at.asc&limit=200",
+                    "/rest/v1/messages?select=id,request_id,sender_role,sender_id,body,created_at&request_id=eq.$id&order=created_at.asc&limit=200",
                     t,
                 ),
             )
