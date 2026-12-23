@@ -115,7 +115,7 @@ fun OverviewScreen(
                         StatTile(
                             "قيمة الحجوزات المؤكدة",
                             Fmt.egpShort(o.confirmedValue),
-                            "ج.م · " + Fmt.num(o.ordersNew) + " طلب مستني رد",
+                            Fmt.num(o.ordersNew) + " طلب مستني رد",
                             Tone.Success,
                             Modifier.weight(1f),
                         )
@@ -126,7 +126,7 @@ fun OverviewScreen(
                         StatTile(
                             "عمولة شمعة",
                             Fmt.egpShort(o.commission),
-                            "٥٪ من المؤكد",
+                            "5% من المؤكد",
                             Tone.Gold,
                             Modifier.weight(1f),
                         )

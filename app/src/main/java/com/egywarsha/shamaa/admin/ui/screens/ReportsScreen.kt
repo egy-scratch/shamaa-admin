@@ -57,8 +57,8 @@ fun ReportsScreen() {
                 ) {
                     item {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            StatTile("إيراد مؤكد", Fmt.egpShort(r.totalRevenue), "ج.م", Tone.Success, Modifier.weight(1f))
-                            StatTile("عمولة شمعة", Fmt.egpShort(r.totalCommission), "٥٪", Tone.Gold, Modifier.weight(1f))
+                            StatTile("إيراد مؤكد", Fmt.egpShort(r.totalRevenue), "من الحجوزات المؤكدة", Tone.Success, Modifier.weight(1f))
+                            StatTile("عمولة شمعة", Fmt.egpShort(r.totalCommission), "5% من المؤكد", Tone.Gold, Modifier.weight(1f))
                         }
                     }
                     item {

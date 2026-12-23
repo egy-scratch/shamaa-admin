@@ -101,8 +101,8 @@ fun SettingsScreen(profile: Profile) {
                         Text("com.egywarsha.shamaa.admin", style = MaterialTheme.typography.labelSmall)
                     }
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                        Text("السيرفر", style = MaterialTheme.typography.bodyMedium, color = c.text3, modifier = Modifier.weight(1f))
-                        Text("Supabase · شمعة", style = MaterialTheme.typography.labelMedium)
+                        Text("قاعدة البيانات", style = MaterialTheme.typography.bodyMedium, color = c.text3, modifier = Modifier.weight(1f))
+                        Text("شمعة على Supabase", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -118,7 +118,7 @@ fun SettingsScreen(profile: Profile) {
                 }
             }
             item {
-                GhostButton("تسجيل خروج", { Graph.app.signOut() })
+                GhostButton("تسجيل خروج", { Graph.app.signOut() }, fillWidth = true)
             }
             item { Spacer(Modifier.height(20.dp)) }
         }

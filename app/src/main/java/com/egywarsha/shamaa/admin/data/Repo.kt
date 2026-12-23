@@ -27,13 +27,21 @@ private const val ORDER_COLS =
         "subtotal,discount,total,deposit,offer_title,contract,sent_at,deadline,responded_at,couple_accepted_at," +
         "provider_accepted_at,completed_at,cancelled_by,cancelled_at,cancel_reason,kept,refund,is_demo,created_at"
 
-class Repo(val http: Http, val store: SessionStore) {
+open class Repo(val http: Http, private val sessionStore: SessionStore?) {
+
+    // --- الجلسة (بتتخزّن في الخزنة المشفّرة؛ null في الاختبارات) ---
+    fun loadSession(): Session? = sessionStore?.load()
+    open fun persist(s: Session) { sessionStore?.save(s) }
+    open fun clearSession() { sessionStore?.clear() }
+
+    /** المالك بس: الدور في profiles لازم يكون owner */
+    fun isOwner(profile: Profile?): Boolean = profile?.role == Config.OWNER_ROLE
 
     val json: Json get() = http.json
 
     // ---------- المصادقة ----------
 
-    suspend fun signIn(email: String, password: String): Session {
+    open suspend fun signIn(email: String, password: String): Session {
         val body = buildJsonObject {
             put("email", email.trim())
             put("password", password)
@@ -78,26 +86,26 @@ class Repo(val http: Http, val store: SessionStore) {
     }
 
     /** توكن صالح — بيجدّد لو قرب يخلص */
-    suspend fun token(): String? {
-        val s = store.load() ?: return null
+    open suspend fun token(): String? {
+        val s = loadSession() ?: return null
         if (s.expiresAtMillis - System.currentTimeMillis() > 60_000L) return s.accessToken
-        val fresh = refresh(s) ?: run { store.clear(); return null }
-        store.save(fresh)
+        val fresh = refresh(s) ?: run { clearSession(); return null }
+        persist(fresh)
         return fresh.accessToken
     }
 
     /** بيتأكد إن الحساب مالك؛ لو الدور مش owner بيجرّب claim_owner_role ويرجع يقرأ */
-    suspend fun requireOwner(): Profile {
-        val s = store.load() ?: throw NotOwnerException()
+    open suspend fun requireOwner(): Profile {
+        val s = loadSession() ?: throw NotOwnerException()
         var profile = profileOf(s.userId, s.accessToken)
-        if (profile?.role != Config.OWNER_ROLE) {
+        if (!isOwner(profile)) {
             runCatching {
                 http.send("POST", "/rest/v1/rpc/claim_owner_role", "{}", token = s.accessToken)
             }
             profile = profileOf(s.userId, s.accessToken)
         }
-        if (profile == null || profile.role != Config.OWNER_ROLE) {
-            store.clear()
+        if (profile == null || !isOwner(profile)) {
+            clearSession()
             throw NotOwnerException()
         }
         if (profile.fullName.isNullOrBlank() && !s.fullName.isNullOrBlank()) {
@@ -126,12 +134,12 @@ class Repo(val http: Http, val store: SessionStore) {
 
     // ---------- المزوّدين ----------
 
-    suspend fun categories(): List<Category> {
+    open suspend fun categories(): List<Category> {
         val raw = http.getJson("/rest/v1/categories?select=id,slug,name_ar&order=sort.asc", token())
         return json.decodeFromString(raw)
     }
 
-    suspend fun providers(
+    open suspend fun providers(
         search: String = "",
         categoryId: Int? = null,
         city: String? = null,
@@ -152,12 +160,12 @@ class Repo(val http: Http, val store: SessionStore) {
         return json.decodeFromString(http.getJson(q.toString(), token()))
     }
 
-    suspend fun provider(id: String): Provider? {
+    open suspend fun provider(id: String): Provider? {
         val raw = http.getJson("/rest/v1/providers?select=$PROVIDER_COLS&id=eq.$id", token())
         return json.decodeFromString<List<Provider>>(raw).firstOrNull()
     }
 
-    suspend fun providerDetail(id: String): ProviderDetail {
+    open suspend fun providerDetail(id: String): ProviderDetail {
         val t = token()
         val p = provider(id) ?: throw ApiException(404, "المزوّد مش موجود.")
         val cats = runCatching { categories() }.getOrDefault(emptyList())
@@ -205,7 +213,7 @@ class Repo(val http: Http, val store: SessionStore) {
         )
     }
 
-    suspend fun setVerified(providerId: String, verified: Boolean): Boolean {
+    open suspend fun setVerified(providerId: String, verified: Boolean): Boolean {
         val r = rpc("set_provider_verified", buildJsonObject {
             put("p_provider", providerId)
             put("p_verified", verified)
@@ -218,7 +226,7 @@ class Repo(val http: Http, val store: SessionStore) {
         return provider(providerId)?.verified == verified
     }
 
-    suspend fun setSuspended(providerId: String, suspended: Boolean): Boolean {
+    open suspend fun setSuspended(providerId: String, suspended: Boolean): Boolean {
         val t = token() ?: return false
         val body = buildJsonObject { put("suspended", suspended) }.toString()
         val r = http.send("PATCH", "/rest/v1/providers?id=eq.$providerId", body, t,
@@ -229,7 +237,7 @@ class Repo(val http: Http, val store: SessionStore) {
 
     // ---------- الطلبات ----------
 
-    suspend fun orders(
+    open suspend fun orders(
         status: String? = null,
         providerId: String? = null,
         fromIso: String? = null,
@@ -258,7 +266,7 @@ class Repo(val http: Http, val store: SessionStore) {
         val messages: List<RequestMessage>,
     )
 
-    suspend fun orderDetail(id: String): OrderBundle {
+    open suspend fun orderDetail(id: String): OrderBundle {
         val t = token()
         val raw = http.getJson("/rest/v1/requests?select=$ORDER_COLS&id=eq.$id", t)
         val order = json.decodeFromString<List<RequestOrder>>(raw).firstOrNull()
@@ -293,7 +301,7 @@ class Repo(val http: Http, val store: SessionStore) {
         return OrderBundle(order, provider, items, payments, claims, messages)
     }
 
-    suspend fun decideDeposit(claimId: String, accept: Boolean, reason: String?): Boolean {
+    open suspend fun decideDeposit(claimId: String, accept: Boolean, reason: String?): Boolean {
         val args = buildJsonObject {
             put("p_claim", claimId)
             put("p_ok", accept)
@@ -304,14 +312,14 @@ class Repo(val http: Http, val store: SessionStore) {
 
     // ---------- التوثيق ----------
 
-    val verification = VerificationAdapter(http)
+    open val verification: VerificationAdapter = VerificationAdapter(http)
 
     /**
      * أوراق التوثيق: provider_documents + RPC review_provider_verification (للمالك بس).
      * الأوراق في بكت خاص provider-docs، فبنقراها بروابط موقّعة قصيرة الأجل.
      */
-    class VerificationAdapter(private val http: Http) {
-        suspend fun list(token: String?, providerId: String? = null): List<VerificationDoc> {
+    open class VerificationAdapter(private val http: Http) {
+        open suspend fun list(token: String?, providerId: String? = null): List<VerificationDoc> {
             val filter = if (providerId != null) "&provider_id=eq.$providerId" else ""
             val raw = http.getJson(
                 "/rest/v1/provider_documents?select=*&order=created_at.desc&limit=300$filter",
@@ -320,7 +328,7 @@ class Repo(val http: Http, val store: SessionStore) {
             return http.json.decodeFromString(raw)
         }
 
-        suspend fun decide(token: String?, providerId: String, approve: Boolean, reason: String?): Boolean {
+        open suspend fun decide(token: String?, providerId: String, approve: Boolean, reason: String?): Boolean {
             val body = buildJsonObject {
                 put("p_provider", providerId)
                 put("p_ok", approve)
@@ -331,7 +339,7 @@ class Repo(val http: Http, val store: SessionStore) {
         }
 
         /** رابط موقّع مؤقت لملف في بكت خاص */
-        suspend fun signedUrl(token: String?, bucket: String, path: String?): String? {
+        open suspend fun signedUrl(token: String?, bucket: String, path: String?): String? {
             if (path.isNullOrBlank()) return null
             val body = buildJsonObject { put("expiresIn", 900) }.toString()
             val clean = path.trimStart('/')
@@ -351,7 +359,7 @@ class Repo(val http: Http, val store: SessionStore) {
 
     // ---------- النظرة العامة ----------
 
-    suspend fun overview(): Overview {
+    open suspend fun overview(): Overview {
         val t = token()
         val providers = json.decodeFromString<List<Provider>>(
             http.getJson("/rest/v1/providers?select=$PROVIDER_COLS&order=created_at.desc&limit=1000", t),
@@ -411,7 +419,7 @@ class Repo(val http: Http, val store: SessionStore) {
 
     // ---------- التقارير ----------
 
-    suspend fun reports(monthsBack: Int = 6): Reports {
+    open suspend fun reports(monthsBack: Int = 6): Reports {
         val t = token()
         val orders = json.decodeFromString<List<RequestOrder>>(
             http.getJson("/rest/v1/requests?select=$ORDER_COLS&order=created_at.desc&limit=2000", t),
@@ -495,7 +503,7 @@ class Repo(val http: Http, val store: SessionStore) {
         val ts: String?,
     )
 
-    suspend fun feed(): List<FeedItem> {
+    open suspend fun feed(): List<FeedItem> {
         val t = token()
         val orders = json.decodeFromString<List<RequestOrder>>(
             http.getJson("/rest/v1/requests?select=$ORDER_COLS&order=created_at.desc&limit=40", t),

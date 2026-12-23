@@ -18,7 +18,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -317,7 +320,14 @@ fun DocRow(doc: VerificationDoc, onOpen: ((String) -> Unit)? = null) {
             Box(
                 Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).background(c.raised2),
                 contentAlignment = Alignment.Center,
-            ) { Text("📄", style = MaterialTheme.typography.titleMedium) }
+            ) {
+                Icon(
+                    Icons.Outlined.Description,
+                    null,
+                    tint = c.text3,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {

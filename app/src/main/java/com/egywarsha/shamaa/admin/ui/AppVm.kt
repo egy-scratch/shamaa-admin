@@ -27,7 +27,7 @@ class AppVm(private val repo: Repo) {
 
     fun boot() {
         scope.launch {
-            val s = repo.store.load()
+            val s = repo.loadSession()
             if (s == null) {
                 state.value = SessionState.LoggedOut
                 return@launch
@@ -35,7 +35,7 @@ class AppVm(private val repo: Repo) {
             state.value = try {
                 SessionState.SignedIn(repo.requireOwner())
             } catch (e: NotOwnerException) {
-                repo.store.clear()
+                repo.clearSession()
                 SessionState.LoggedOut
             } catch (e: Exception) {
                 // مشكلة نت: بيفضل مسجّل لكن الشاشة هتقول المشكلة
@@ -51,11 +51,12 @@ class AppVm(private val repo: Repo) {
         scope.launch {
             try {
                 val session = repo.signIn(email, password)
-                repo.store.save(session)
+                repo.persist(session)
                 val profile = repo.requireOwner()
                 state.value = SessionState.SignedIn(profile)
             } catch (e: NotOwnerException) {
-                repo.store.clear()
+                repo.clearSession()
+                state.value = SessionState.LoggedOut
                 loginError.value = "الحساب ده مش حساب إدارة. الدخول للمالك بس."
             } catch (e: Exception) {
                 loginError.value = e.message ?: "الدخول متمّش. جرّب تاني."
@@ -66,7 +67,7 @@ class AppVm(private val repo: Repo) {
     }
 
     fun signOut() {
-        repo.store.clear()
+        repo.clearSession()
         state.value = SessionState.LoggedOut
         loginError.value = null
     }

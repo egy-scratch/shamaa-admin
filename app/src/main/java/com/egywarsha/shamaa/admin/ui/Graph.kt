@@ -9,9 +9,7 @@ object Graph {
     lateinit var store: SessionStore
         private set
     lateinit var repo: Repo
-        private set
     lateinit var app: AppVm
-        private set
 
     fun init(context: Context) {
         if (::repo.isInitialized) return

@@ -116,7 +116,7 @@ fun RequestDetailScreen(id: String, onBack: () -> Unit, onOpenProvider: (String)
                         KeyValue("الخصم", Fmt.egp(o.discount))
                         KeyValue("الإجمالي", Fmt.egp(o.total), mono = true)
                         KeyValue("العربون", Fmt.egp(o.deposit), mono = true)
-                        KeyValue("عمولة شمعة (٥٪)", Fmt.egp((o.total ?: 0.0) * 0.05), mono = true)
+                        KeyValue("عمولة شمعة 5%", Fmt.egp((o.total ?: 0.0) * 0.05), mono = true)
                     }
                 }
 
